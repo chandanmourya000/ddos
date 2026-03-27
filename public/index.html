@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>DDoS Defense Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body {
+  font-family: 'Orbitron', sans-serif;
+}
+
+/* Glass card */
+.card {
+  background: rgba(17, 24, 39, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid #1f2937;
+  border-radius: 14px;
+  padding: 20px;
+  transition: 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 20px rgba(0,255,150,0.15);
+}
+
+/* Buttons */
+.btn {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  font-weight: 500;
+  transition: 0.2s;
+}
+.btn:hover {
+  transform: scale(1.05);
+}
+
+/* Terminal */
+.terminal {
+  background: black;
+  border-radius: 10px;
+  border: 1px solid #333;
+  padding: 15px;
+  height: 260px;
+  overflow-y: auto;
+}
+
+/* Live indicator */
+.live-dot {
+  height: 10px;
+  width: 10px;
+  background: red;
+  border-radius: 50%;
+  display: inline-block;
+  animation: pulse 1s infinite;
+}
+@keyframes pulse {
+  0% {opacity: 0.3;}
+  50% {opacity: 1;}
+  100% {opacity: 0.3;}
+}
+</style>
+</head>
+
+<body class="bg-gray-900 text-white">
+
+<div class="flex min-h-screen">
+
+<!-- Sidebar -->
+<div class="w-64 bg-black border-r border-gray-800 p-6">
+<h1 class="text-green-400 text-2xl mb-8">🛡️ Shield</h1>
+
+<ul class="space-y-4 text-gray-400">
+<li class="hover:text-green-400 cursor-pointer">Dashboard</li>
+<li class="hover:text-red-400 cursor-pointer">Firewall</li>
+<li class="hover:text-yellow-400 cursor-pointer">IDS</li>
+<li class="hover:text-purple-400 cursor-pointer">Fail2Ban</li>
+<li class="hover:text-blue-400 cursor-pointer">Monitoring</li>
+</ul>
+</div>
+
+<!-- Main -->
+<div class="flex-1 p-8">
+
+<!-- Header -->
+<div class="flex justify-between items-center mb-8">
+<h2 class="text-3xl text-green-400">DDoS Defense Dashboard</h2>
+<div class="bg-green-600 px-4 py-1 rounded">ACTIVE</div>
+</div>
+
+<!-- Stats Row -->
+<div class="grid md:grid-cols-4 gap-4 mb-8">
+
+<div class="card text-center">
+<p class="text-gray-400">Blocked IPs</p>
+<h2 class="text-2xl text-green-400">--</h2>
+</div>
+
+<div class="card text-center">
+<p class="text-gray-400">Alerts</p>
+<h2 class="text-2xl text-yellow-400">--</h2>
+</div>
+
+<div class="card text-center">
+<p class="text-gray-400">Firewall</p>
+<h2 class="text-2xl text-red-400">ON</h2>
+</div>
+
+<div class="card text-center">
+<p class="text-gray-400">System</p>
+<h2 class="text-2xl text-blue-400">Secure</h2>
+</div>
+
+</div>
+
+<!-- Modules -->
+<div class="grid lg:grid-cols-3 md:grid-cols-2 gap-6">
+
+<!-- Setup -->
+<div class="card">
+<h3 class="text-blue-400 mb-3">Setup Config</h3>
+<button onclick="setup()" class="btn bg-cyan-600 hover:bg-cyan-500">Apply Security Config</button>
+</div>
+
+<!-- Firewall -->
+<div class="card">
+<h3 class="text-red-400 mb-3">Firewall</h3>
+<button onclick="firewall()" class="btn bg-cyan-600 hover:bg-cyan-500">Enable Rules</button>
+<button onclick="showFirewall()" class="btn bg-slate-700 hover:bg-slate-600">View Rules</button>
+</div>
+
+<!-- Suricata -->
+<div class="card">
+<h3 class="text-yellow-400 mb-3">Suricata IDS</h3>
+<button onclick="suricata()" class="btn bg-cyan-600 hover:bg-cyan-500">Start IDS</button>
+<button onclick="viewAlerts()" class="btn bg-slate-700 hover:bg-slate-600">View Alerts</button>
+</div>
+
+<!-- Fail2Ban -->
+<div class="card">
+<h3 class="text-purple-400 mb-3">Fail2Ban</h3>
+<button onclick="fail2ban()" class="btn bg-cyan-600 hover:bg-cyan-500">Start</button>
+<button onclick="fail2banStatus()" class="btn bg-slate-700 hover:bg-slate-600">Status</button>
+
+<button onclick="suricataJail()" class="btn bg-slate-700 hover:bg-slate-600">Jail Status</button>
+<button onclick="showBans()" class="btn bg-slate-700 hover:bg-slate-600">Banned IPs</button>
+
+<input id="ipInput" placeholder="Enter IP"
+class="bg-slate-900 text-white p-2 w-full mb-3 rounded border border-gray-700">
+
+<button onclick="unbanIP()" class="btn bg-green-500 hover:bg-green-400">Unban</button>
+<button onclick="showPermanentBans()" class="btn bg-red-500 hover:bg-red-400">Permanent</button>
+
+</div>
+
+<!-- Monitoring -->
+<div class="card">
+<h3 class="text-green-400 mb-3">Monitoring</h3><button onclick="startLive()" class="btn bg-cyan-600 hover:bg-cyan-500">
+<span class="live-dot"></span> Live Alerts
+</button>
+
+<a href="http://localhost:19999" target="_blank"
+class="block text-center bg-slate-800 hover:bg-slate-700 p-3 rounded mt-2">
+Open Netdata
+</a>
+</div>
+
+</div>
+
+<!-- Output -->
+<div class="mt-10">
+<div class="flex justify-between items-center mb-2">
+<h3 class="text-green-400">System Logs</h3>
+<span class="text-red-400 flex items-center gap-2">
+<span class="live-dot"></span> LIVE
+</span>
+</div>
+
+<div class="terminal">
+<pre id="output" class="text-green-400"></pre>
+</div>
+</div>
+
+</div>
+</div>
+
+<script>
+
+function setup(){
+fetch('/setup-configs',{method:'POST'})
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function firewall(){
+fetch('/firewall',{method:'POST'})
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function suricata(){
+fetch('/start-suricata',{method:'POST'})
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function viewAlerts(){
+fetch('/suricata-alerts')
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function fail2ban(){
+fetch('/start-fail2ban',{method:'POST'})
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function showFirewall(){
+fetch('/firewall-rules')
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function fail2banStatus(){
+fetch('/fail2ban-status')
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function suricataJail(){
+fetch('/suricata-jail')
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function showBans(){
+fetch('/banned-ips')
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function unbanIP(){
+const ip=document.getElementById("ipInput").value
+
+fetch('/unban-ip',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({ip})
+})
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function showPermanentBans(){
+fetch('/permanent-bans')
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function startLive(){
+const outputBox=document.getElementById("output")
+const source=new EventSource('/live-suricata')
+
+source.onmessage=function(event){
+outputBox.innerText+=event.data + "\n"
+outputBox.scrollTop=outputBox.scrollHeight
+}
+}
+
+function output(data){
+document.getElementById("output").innerText=data
+}
+
+</script>
+
+</body>
+</html>

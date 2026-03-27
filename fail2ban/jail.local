@@ -1,0 +1,17 @@
+# Fail2Ban jail configuration for Suricata-based DDoS detection
+# This file is copied to /etc/fail2ban/jail.local by scripts/setup-configs.sh
+
+[DEFAULT]
+bantime  = 1h
+findtime = 60
+maxretry = 1
+
+[suricata-ddos]
+enabled  = true
+filter   = suricata-ddos
+logpath  = /var/log/suricata/eve.json
+backend  = auto
+
+# Adjust "port" to match what you protect (80 for HTTP, 443 for HTTPS, or "0:65535" for all)
+action   = iptables[name=suricata-ddos, port=0:65535, protocol=tcp]
+	   log-ban

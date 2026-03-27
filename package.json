@@ -1,0 +1,20 @@
+{
+  "name": "ddos",
+  "version": "1.0.0",
+  "description": "This repository turns your manual DDoS detection lab (Suricata + Fail2Ban + Netdata + hping3) into a **clean, reproducible project**.",
+  "main": "server.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.2.1",
+    "expresss": "^0.0.0"
+  }
+}

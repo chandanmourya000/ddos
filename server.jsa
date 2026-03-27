@@ -1,0 +1,110 @@
+const express = require("express");
+const { exec } = require("child_process");
+
+const app = express();
+app.use(express.static("public"));
+
+/* setup configs */
+
+app.post("/setup-configs",(req,res)=>{
+
+exec("sudo ./scripts/setup-configs.sh",(error,stdout,stderr)=>{
+
+if(error) return res.send("Setup failed");
+
+res.send("Configuration applied successfully");
+
+})
+
+})
+
+
+/* firewall */
+
+app.post("/firewall",(req,res)=>{
+
+exec("sudo ./scripts/firewall-protection.sh",(error,stdout,stderr)=>{
+
+if(error) return res.send("Firewall failed");
+
+res.send("Firewall protection enabled");
+
+})
+
+})
+
+
+/* suricata */
+
+app.post("/start-suricata",(req,res)=>{
+
+exec("sudo ./scripts/start-suricata.sh",(error,stdout,stderr)=>{
+
+if(error) return res.send("Suricata failed");
+
+res.send("Suricata started");
+
+})
+
+})
+
+
+/* fail2ban */
+
+app.post("/start-fail2ban",(req,res)=>{
+
+exec("sudo ./scripts/start-fail2ban.sh",(error,stdout,stderr)=>{
+
+if(error) return res.send("Fail2Ban failed");
+
+res.send("Fail2Ban started");
+
+})
+
+})
+
+
+/* show banned ips */
+
+app.get("/banned-ips",(req,res)=>{
+
+exec("cat logs/banned-ips.log",(error,stdout,stderr)=>{
+
+res.send(stdout);
+
+})
+
+})
+
+
+/* firewall rules */
+
+app.get("/firewall-rules",(req,res)=>{
+
+exec("sudo iptables -L",(error,stdout,stderr)=>{
+
+res.send(stdout);
+
+})
+
+})
+
+
+/* fail2ban status */
+
+app.get("/fail2ban-status",(req,res)=>{
+
+exec("sudo fail2ban-client status",(error,stdout,stderr)=>{
+
+res.send(stdout);
+
+})
+
+})
+
+
+app.listen(3000,()=>{
+
+console.log("Security dashboard running on port 3000");
+
+});

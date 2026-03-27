@@ -1,0 +1,40 @@
+# Suricata main configuration for DDoS detection lab
+# This file is copied to /etc/suricata/suricata.yaml by scripts/setup-configs.sh
+
+%YAML 1.1
+---
+
+vars:
+  address-groups:
+    # Internal network where your web server (VM3) lives
+    HOME_NET: "[192.168.92.0/24]"
+    EXTERNAL_NET: "!$HOME_NET"
+
+  port-groups:
+    HTTP_PORTS: "80"
+
+# Where Suricata writes logs on the system
+default-log-dir: /var/log/suricata/
+default-rule-path: /etc/suricata/rules
+
+rule-files:
+  - suricata.rules
+
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - alert:
+            tagged-packets: yes
+  - fast:
+      enabled: yes
+      filename: fast.log
+
+# Capture interface used on VM2 (gateway). Change if needed.
+af-packet:
+  - interface: ens33
+    cluster-type: cluster_flow
+    defrag: yes
+    use-mmap: yes

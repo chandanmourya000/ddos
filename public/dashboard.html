@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>DDoS Defense Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body{
+font-family:'Orbitron',sans-serif;
+}
+</style>
+
+</head>
+
+<body class="bg-gray-900 text-white">
+
+<div class="min-h-screen p-10">
+
+<h1 class="text-4xl text-green-400 text-center mb-10">
+DDoS Defense Dashboard
+</h1>
+
+<div class="grid md:grid-cols-2 gap-10">
+
+<!-- Setup -->
+
+<div>
+<h2 class="text-xl mb-4 text-green-300">1. Setup Config</h2>
+
+<button onclick="setup()" class="bg-blue-600 p-3 rounded w-full">
+Apply Security Config
+</button>
+</div>
+
+
+<!-- Firewall -->
+
+<div>
+<h2 class="text-xl mb-4 text-red-400">2. Firewall</h2>
+
+<button onclick="firewall()" class="bg-red-600 p-3 rounded w-full mb-3">
+Enable Firewall Rules
+</button>
+
+<button onclick="showFirewall()" class="bg-gray-700 p-3 rounded w-full">
+View Firewall Rules
+</button>
+</div>
+
+
+<!-- Suricata -->
+
+<div>
+<h2 class="text-xl mb-4 text-yellow-400">3. Suricata IDS</h2>
+
+<button onclick="suricata()" class="bg-yellow-500 text-black p-3 rounded w-full mb-3">
+Start Suricata
+</button>
+
+<button onclick="viewAlerts()" class="bg-yellow-600 p-3 rounded w-full">
+View Alerts
+</button>
+</div>
+
+
+<!-- Fail2Ban -->
+
+<div>
+<h2 class="text-xl mb-4 text-purple-400">4. Fail2Ban</h2>
+
+<button onclick="fail2ban()" class="bg-purple-600 p-3 rounded w-full mb-3">
+Start Fail2Ban
+</button>
+
+<button onclick="fail2banStatus()" class="bg-indigo-600 p-3 rounded w-full mb-3">
+Fail2Ban Status
+</button>
+
+<button onclick="suricataJail()" class="bg-indigo-500 p-3 rounded w-full mb-3">
+Suricata Jail Status
+</button>
+
+<button onclick="showBans()" class="bg-green-600 p-3 rounded w-full mb-3">
+Show Banned IPs
+</button>
+
+<input id="ipInput" placeholder="Enter IP" class="text-black p-2 w-full mb-3 rounded">
+
+<button onclick="unbanIP()" class="bg-blue-500 p-3 rounded w-full mb-3">
+Unban IP
+</button>
+
+<button onclick="showPermanentBans()" class="bg-red-700 p-3 rounded w-full">
+Show Permanent Banned IPs
+
+</button>
+
+</div>
+
+
+<!-- Monitoring -->
+
+<div>
+<h2 class="text-xl mb-4 text-green-400">5. Monitoring</h2>
+
+<button onclick="startLive()" class="bg-green-600 p-3 rounded w-full mb-3">
+Live Suricata Alerts
+</button>
+
+<a href="http://localhost:19999" target="_blank"
+class="block text-center bg-gray-800 p-3 rounded">
+Open Netdata System Health
+</a>
+
+</div>
+
+</div>
+
+
+<div class="mt-10">
+
+<h2 class="text-xl text-green-400 mb-4">System Output</h2>
+
+<pre id="output" class="bg-black p-6 text-green-300 rounded h-64 overflow-auto"></pre>
+
+</div>
+
+</div>
+
+
+<script>
+
+function setup(){
+fetch('/setup-configs',{method:'POST'})
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function firewall(){
+fetch('/firewall',{method:'POST'})
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function suricata(){
+fetch('/start-suricata',{method:'POST'})
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function viewAlerts(){
+fetch('/suricata-alerts')
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function fail2ban(){
+fetch('/start-fail2ban',{method:'POST'})
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function showFirewall(){
+fetch('/firewall-rules')
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function fail2banStatus(){
+fetch('/fail2ban-status')
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function suricataJail(){
+fetch('/suricata-jail')
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function showBans(){
+fetch('/banned-ips')
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function unbanIP(){
+
+const ip=document.getElementById("ipInput").value
+
+fetch('/unban-ip',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({ip})
+})
+.then(res=>res.text())
+.then(data=>output(data))
+}
+
+function showPermanentBans(){
+ fetch('/permanent-bans')
+ .then(res=>res.text())
+ .then(data=>{
+   document.getElementById("output").innerText=data;
+ })
+}
+
+function startLive(){
+
+const outputBox=document.getElementById("output")
+
+const source=new EventSource('/live-suricata')
+
+source.onmessage=function(event){
+outputBox.innerText+=event.data
+outputBox.scrollTop=outputBox.scrollHeight
+}
+
+}
+
+function output(data){
+document.getElementById("output").innerText=data
+}
+
+</script>
+
+</body>
+</html>
